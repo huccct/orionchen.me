@@ -94,7 +94,7 @@ export function createMetadata({
 
   return {
     metadataBase: new URL(siteConfig.url),
-    title,
+    title: title ?? { absolute: siteConfig.name },
     description,
     keywords,
     authors: [{ name: siteConfig.name, url: siteConfig.url }],

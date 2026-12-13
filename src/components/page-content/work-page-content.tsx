@@ -5,12 +5,13 @@ import { MDXContent } from '@content-collections/mdx/react'
 import { notFound } from 'next/navigation'
 import { JsonLd } from '@/components/json-ld'
 import { mdxComponents } from '@/components/mdx/mdx-components'
-import { StatusPill } from '@/components/status-pill'
+import { WorkMetadata } from '@/components/work-card'
 import type { Locale } from '@/i18n/config'
 import { localePathPrefix } from '@/i18n/config'
 import { getDictionary } from '@/i18n/get-dictionary'
 import { createBreadcrumbJsonLd, createWorkJsonLd } from '@/lib/seo'
 import { getWorkBySlug } from '@/lib/works'
+import '../media-archive.css'
 
 export function WorkPageContent({ locale, slug }: { locale: Locale; slug: string }) {
   const dict = getDictionary(locale)
@@ -41,15 +42,12 @@ export function WorkPageContent({ locale, slug }: { locale: Locale; slug: string
         </Link>
         <Link href={`${prefix}/works`}>{locale === 'zh' ? '作品目录' : 'Works archive'}</Link>
       </nav>
-      <header className="mb-8 space-y-3">
-        <div className="flex flex-wrap gap-2">
-          <StatusPill kind={work.type} label={dict.works.types[work.type]} />
-          <StatusPill kind={work.status} label={dict.works.statuses[work.status]} />
-        </div>
-        <h1 className="font-serif text-3xl leading-tight text-balance break-words sm:text-4xl">
+      <header className="border-border mb-8 space-y-4 border-y py-7">
+        <WorkMetadata work={work} labels={dict.works} />
+        <h1 className="text-title font-serif text-3xl leading-tight text-balance break-words sm:text-4xl">
           {work.title}
         </h1>
-        <p className="text-muted-foreground break-words">{work.summary}</p>
+        <p className="text-summary break-words">{work.summary}</p>
       </header>
       <div className="prose min-w-0">
         <MDXContent code={work.body} components={mdxComponents} />

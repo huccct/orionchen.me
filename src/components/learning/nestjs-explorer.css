@@ -34,6 +34,7 @@
 .nest-learning h2,
 .nest-learning h3,
 .nest-learning h4 {
+  color: var(--site-title);
   margin: 0;
 }
 .nest-learning a {
@@ -51,7 +52,6 @@
   border: 1px solid var(--site-border);
   background: var(--site-bg);
   padding: 16px;
-  border-radius: 6px;
   font-size: 12px;
   margin: 24px 0;
 }
@@ -78,13 +78,15 @@
   padding: 28px 0;
 }
 .nest-intro h2 {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: clamp(24px, 3vw, 30px);
-  font-weight: 400;
+  font-weight: 550;
   margin-bottom: 8px;
   line-height: 1.5;
 }
-.nest-intro p,
+.nest-intro p {
+  color: var(--site-copy);
+}
 .nest-note,
 .nest-bottom-note,
 .nest-map-note {
@@ -103,7 +105,6 @@
   align-items: center;
   gap: 12px;
   border: 1px solid var(--site-accent);
-  border-radius: 6px;
   padding: 10px 20px;
   color: var(--site-accent);
   font-size: 20px;
@@ -175,7 +176,6 @@
   min-height: 40px;
   font-size: 12px;
   padding: 6px 8px;
-  border-radius: 4px;
 }
 .nest-branch button[aria-pressed='true'] {
   color: var(--site-accent);
@@ -198,11 +198,12 @@
 }
 .nest-breadcrumb {
   font-size: 12px;
+  font-family: var(--font-mono);
   color: var(--site-muted);
   margin-bottom: 12px;
 }
 .nest-detail h3 {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 28px;
   line-height: 1.3;
 }
@@ -216,6 +217,7 @@
   margin: 24px 0 6px;
 }
 .nest-detail p {
+  color: var(--site-copy);
   font-size: 13px;
 }
 .nest-check {
@@ -261,7 +263,6 @@
   min-height: 44px;
   border: 1px solid var(--site-border);
   padding: 8px 14px;
-  border-radius: 6px;
 }
 .nest-choices button[aria-pressed='true'] {
   border-color: var(--site-accent);
@@ -296,11 +297,10 @@
   align-items: center;
   width: 100%;
   min-height: 44px;
-  border-radius: 6px;
 }
 .nest-step-number {
   border: 1px solid var(--site-border);
-  border-radius: 50%;
+  font-family: var(--font-mono);
   width: 38px;
   height: 38px;
   flex-shrink: 0;
@@ -349,7 +349,6 @@
   justify-content: center;
   gap: 8px;
   border: 1px solid var(--site-border);
-  border-radius: 6px;
   padding: 8px 12px;
 }
 .nest-note,
@@ -381,7 +380,6 @@
 .nest-module {
   border: 1px solid var(--site-border);
   padding: 24px;
-  border-radius: 8px;
 }
 .nest-module h3 {
   font-size: 19px;
@@ -454,7 +452,6 @@
   min-height: 52px;
   border: 1px solid var(--site-border);
   padding: 12px 16px;
-  border-radius: 6px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -568,7 +565,6 @@
 }
 .nest-prediction {
   border: 1px solid var(--site-border);
-  border-radius: 6px;
   padding: 20px;
   margin: 8px 0 28px;
   min-width: 0;
@@ -615,7 +611,6 @@
   padding: 14px;
   resize: vertical;
   border: 1px solid var(--site-border);
-  border-radius: 6px;
   background: var(--site-bg);
   color: var(--site-fg);
   font: inherit;

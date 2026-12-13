@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { BookOpen, FolderOpen, Hash, Rss } from 'lucide-react'
+import { BlogSearch } from '@/components/blog-search'
 import { PostCard } from '@/components/post-card'
 import { Fragment } from 'react'
 import type { Dictionary } from '@/i18n/get-dictionary'
@@ -33,13 +35,25 @@ export function BlogFilter({
 
   return (
     <div className="writing-layout">
-      <div className="writing-main">
+      <BlogSearch
+        pathPrefix={pathPrefix}
+        posts={allPosts.map(({ title, slug, summary, tags, date }) => ({
+          title,
+          slug,
+          summary,
+          tags,
+          date,
+        }))}
+      >
         <div className="writing-index">
           {pagedPosts.map((post, index) => (
             <Fragment key={post.slug}>
               {(index === 0 ||
                 post.date.slice(0, 4) !== pagedPosts[index - 1]?.date.slice(0, 4)) && (
-                <h2 className="writing-year">{post.date.slice(0, 4)}</h2>
+                <h2 className="writing-year">
+                  <FolderOpen size={19} aria-hidden />
+                  {post.date.slice(0, 4)}
+                </h2>
               )}
               <PostCard pathPrefix={pathPrefix} post={post} />
             </Fragment>
@@ -67,10 +81,13 @@ export function BlogFilter({
             )}
           </nav>
         )}
-      </div>
+      </BlogSearch>
       <aside className="writing-sidebar">
         <section>
-          <h2>{en ? 'Follow a thread' : '沿着兴趣读下去'}</h2>
+          <h2>
+            <Hash size={17} aria-hidden />
+            {en ? 'Topics' : '文章主题'}
+          </h2>
           <p>
             {en
               ? `${totalPosts} articles, collected over time.`
@@ -89,7 +106,10 @@ export function BlogFilter({
           </Link>
         </section>
         <section>
-          <h2>{en ? 'From the bookshelf' : '书架的一角'}</h2>
+          <h2>
+            <BookOpen size={17} aria-hidden />
+            {en ? 'From the bookshelf' : '书架的一角'}
+          </h2>
           {dict.about.readingItems.slice(0, 2).map((book) => (
             <a className="writing-book" key={book.href} href={book.href}>
               <h3>{book.title}</h3>
@@ -101,6 +121,7 @@ export function BlogFilter({
           </Link>
         </section>
         <a className="writing-sidebar-more" href="/rss.xml">
+          <Rss size={15} aria-hidden />
           {en ? 'Follow via RSS' : '通过 RSS 订阅更新'}
         </a>
       </aside>

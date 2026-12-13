@@ -16,7 +16,13 @@ const posts = defineCollection({
       remarkPlugins: [(await import('remark-gfm')).default],
       rehypePlugins: [
         (await import('rehype-slug')).default,
-        [(await import('rehype-pretty-code')).default, { theme: 'github-dark-dimmed' }],
+        [
+          (await import('rehype-pretty-code')).default,
+          {
+            theme: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
+            keepBackground: false,
+          },
+        ],
         [(await import('rehype-autolink-headings')).default, { behavior: 'append' }],
       ],
     }),

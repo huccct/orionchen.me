@@ -55,6 +55,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages = (
     [
       { path: '', priority: 1, changeFrequency: 'weekly', lastModified: lastPostDate },
+      { path: '/classic', priority: 0.7, changeFrequency: 'weekly', lastModified: lastPostDate },
       { path: '/works', priority: 0.8, changeFrequency: 'monthly' },
       {
         path: '/blog',

@@ -29,7 +29,7 @@ export function LanguageToggle({ availability }: { availability: LocaleAvailabil
     <Link
       href={href}
       hrefLang={next}
-      className="hover:text-accent inline-flex h-8 w-8 items-center justify-center font-mono text-xs"
+      className="hover:text-accent inline-flex size-11 items-center justify-center font-mono text-sm"
       aria-label={dict.nav.switchToOther}
     >
       {localeLabel[next]}

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import { DeskPrint } from './desk-print'
 import type { Locale } from '@/i18n/config'
 import { localePathPrefix } from '@/i18n/config'
 import './room-header.css'
@@ -60,14 +61,17 @@ export function RoomHeader({
     <header className="room-header" data-page={room}>
       <div className="room-welcome">
         <h1>{title ?? copy[zh ? 0 : 1]}</h1>
-        <p>{copy[zh ? 2 : 3]}</p>
+        <div className="room-description">
+          <p>{copy[zh ? 2 : 3]}</p>
+          {room === 'writing' && (
+            <Link className="archive-topics" href={`${prefix}/tags`}>
+              {zh ? '按主题浏览' : 'Browse by topic'}
+              <ArrowUpRight size={14} aria-hidden />
+            </Link>
+          )}
+        </div>
       </div>
-      {room === 'writing' && (
-        <Link className="archive-topics" href={`${prefix}/tags`}>
-          {zh ? '按主题浏览' : 'Browse by topic'}
-          <ArrowUpRight size={13} />
-        </Link>
-      )}
+      <DeskPrint room={room} />
     </header>
   )
 }

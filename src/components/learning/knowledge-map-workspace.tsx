@@ -34,7 +34,14 @@ import './nestjs-mindmap.css'
 import { layoutKnowledgeMap, groupKey } from './map-layout'
 import type { MapBranch, MapConcept, MapNote } from './map-types'
 export type { MapBranch, MapConcept, MapNote } from './map-types'
-const colors = ['#5f856e', '#8f7846', '#618994', '#a87561', '#8a77a0', '#6e85aa']
+const colors = [
+  'light-dark(#47775d, #74c296)',
+  'light-dark(#886a32, #d8ad67)',
+  'light-dark(#427984, #74b1c0)',
+  'light-dark(#965f4a, #dd9276)',
+  'light-dark(#795f92, #b59bc8)',
+  'light-dark(#526e9a, #8da7dc)',
+]
 type WorkspaceProps = {
   title: string
   subtitle: string
@@ -47,6 +54,17 @@ type WorkspaceProps = {
   Experiment: ComponentType<{ mode: string; onExplore: (id: string) => void }> | ReactNode
 }
 type Camera = { x: number; y: number; scale: number }
+
+function fitScale(canvas: HTMLElement, bounds: { width: number; height: number }) {
+  return Math.max(
+    0.05,
+    Math.min(
+      1,
+      (canvas.clientWidth - 48) / bounds.width,
+      (canvas.clientHeight - 48) / bounds.height
+    )
+  )
+}
 
 export function KnowledgeMapWorkspace({
   title,
@@ -76,9 +94,10 @@ export function KnowledgeMapWorkspace({
   const [collapsedGroups, setCollapsedGroups] = useState<string[]>(() => [
     ...new Set(concepts.map((node) => groupKey(node.branch, node.group ?? '核心概念'))),
   ])
+  const [compact, setCompact] = useState(false)
   const layout = useMemo(
-    () => layoutKnowledgeMap(branches, concepts, collapsed, collapsedGroups),
-    [branches, concepts, collapsed, collapsedGroups]
+    () => layoutKnowledgeMap(branches, concepts, collapsed, collapsedGroups, compact),
+    [branches, concepts, collapsed, collapsedGroups, compact]
   )
   const initialBounds = useRef(layout.bounds)
   const [showReference, setShowReference] = useState(false)
@@ -92,49 +111,32 @@ export function KnowledgeMapWorkspace({
   const branch = branches.find((item) => item.id === concept?.branch)
   const notes = concept ? conceptNotes[concept.id] : undefined
 
-  const fit = useCallback(() => {
+  // Pan offsets are relative to the canvas center, including before hydration.
+  const centerOverview = useCallback(() => {
     const el = viewport.current
-    if (!el) return
-    const bounds = layout.bounds
-    const scale = Math.max(
-      0.05,
-      Math.min(1, (el.clientWidth - 48) / bounds.width, (el.clientHeight - 48) / bounds.height)
-    )
-    setCamera({ x: el.clientWidth / 2, y: el.clientHeight / 2, scale })
-  }, [layout.bounds])
-  useEffect(() => {
-    const el = viewport.current
-    if (!el) return
-    let previous: { width: number; height: number } | null = null
-    const observer = new ResizeObserver(() => {
-      const width = el.clientWidth,
-        height = el.clientHeight
-      if (!width || !height) return
-      if (!previous) {
-        const bounds = initialBounds.current
-        const scale =
-          width < 640
-            ? 0.65
-            : Math.max(
-                0.05,
-                Math.min(1, (width - 48) / bounds.width, (height - 48) / bounds.height)
-              )
-        setCamera({ x: width / 2, y: height / 2, scale })
-      } else {
-        const dx = (width - previous.width) / 2,
-          dy = (height - previous.height) / 2
-        setCamera((old) => ({ ...old, x: old.x + dx, y: old.y + dy }))
-      }
-      previous = { width, height }
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
+    if (el) {
+      const narrow = el.clientWidth < 640
+      setCompact(narrow)
+      const scale = narrow ? 0.65 : fitScale(el, initialBounds.current)
+      setCamera({ x: 0, y: 0, scale })
+    }
   }, [])
-  const zoom = useCallback((factor: number, px?: number, py?: number) => {
+  const mountCanvas = useCallback(
+    (el: HTMLDivElement | null) => {
+      viewport.current = el
+      if (!el) return
+      centerOverview()
+      const phone = window.matchMedia('(width < 640px)')
+      phone.addEventListener('change', centerOverview)
+      return () => phone.removeEventListener('change', centerOverview)
+    },
+    [centerOverview]
+  )
+  function fit() {
     const el = viewport.current
-    if (!el) return
-    const x = px ?? el.clientWidth / 2,
-      y = py ?? el.clientHeight / 2
+    if (el) setCamera({ x: 0, y: 0, scale: fitScale(el, layout.bounds) })
+  }
+  const zoom = useCallback((factor: number, x = 0, y = 0) => {
     setCamera((old) => {
       const scale = Math.max(0.05, Math.min(2, old.scale * factor))
       const ratio = scale / old.scale
@@ -146,10 +148,14 @@ export function KnowledgeMapWorkspace({
     if (!el) return
     function wheel(event: WheelEvent) {
       event.preventDefault()
-      const rect = el!.getBoundingClientRect()
-      if (event.ctrlKey || event.metaKey)
-        zoom(Math.exp(-event.deltaY * 0.008), event.clientX - rect.left, event.clientY - rect.top)
-      else setCamera((old) => ({ ...old, x: old.x - event.deltaX, y: old.y - event.deltaY }))
+      if (event.ctrlKey || event.metaKey) {
+        const rect = el!.getBoundingClientRect()
+        zoom(
+          Math.exp(-event.deltaY * 0.008),
+          event.clientX - rect.left - rect.width / 2,
+          event.clientY - rect.top - rect.height / 2
+        )
+      } else setCamera((old) => ({ ...old, x: old.x - event.deltaX, y: old.y - event.deltaY }))
     }
     el.addEventListener('wheel', wheel, { passive: false })
     return () => el.removeEventListener('wheel', wheel)
@@ -310,7 +316,7 @@ export function KnowledgeMapWorkspace({
       <div className="mindmap-body">
         <div
           className="mindmap-canvas"
-          ref={viewport}
+          ref={mountCanvas}
           tabIndex={0}
           aria-label={`${title} 可拖动知识地图，方向键平移，加减号缩放，0 适应画布`}
           hidden={mode !== '知识地图'}
@@ -396,7 +402,7 @@ export function KnowledgeMapWorkspace({
                     key={edge.to}
                     d={`M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`}
                     stroke={colors[edge.colorIndex % colors.length]}
-                    strokeWidth={edge.from === 'root' ? 3 : 1.5}
+                    strokeWidth={edge.from === 'root' ? 2 : 1.5}
                     fill="none"
                   />
                 )
@@ -415,24 +421,7 @@ export function KnowledgeMapWorkspace({
               onClick={() => {
                 setCollapsed(branches.map((branch) => branch.id))
                 setCollapsedGroups(allGroups)
-                const el = viewport.current
-                if (el) {
-                  const overview = layoutKnowledgeMap(
-                    branches,
-                    concepts,
-                    branches.map((branch) => branch.id),
-                    allGroups
-                  )
-                  const scale = Math.max(
-                    0.05,
-                    Math.min(
-                      1,
-                      (el.clientWidth - 48) / overview.bounds.width,
-                      (el.clientHeight - 48) / overview.bounds.height
-                    )
-                  )
-                  setCamera({ x: el.clientWidth / 2, y: el.clientHeight / 2, scale })
-                }
+                centerOverview()
               }}
             >
               <strong>{title}</strong>

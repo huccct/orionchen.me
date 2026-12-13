@@ -45,6 +45,12 @@ for (const [name, branches, concepts, notes] of [
       ]
       const overview = layoutKnowledgeMap(branches, concepts, closed, groups)
       expect(overview.positions.length).toBe(branches.length)
+      const phone = layoutKnowledgeMap(branches, concepts, closed, groups, true)
+      for (const node of phone.positions) {
+        const left = node.right ? node.x : -node.x - node.width
+        expect(left).toBeGreaterThan(phone.root.width / 2)
+        expect((left + node.width) * 0.65).toBeLessThan(320 / 2)
+      }
       const grouped = layoutKnowledgeMap(branches, concepts, [], groups)
       expect(grouped.positions.filter((node) => node.kind === 'group').length).toBe(groups.length)
       expect(grouped.positions.some((node) => node.kind === 'concept')).toBe(false)

@@ -15,7 +15,6 @@ export function AboutPageContent({ locale }: { locale: Locale }) {
     <div className="mx-auto max-w-4xl space-y-14">
       <RoomHeader room="about" locale={locale} />
       <section>
-        <SectionHeader>{dict.about.title}</SectionHeader>
         <div className="grid gap-8 md:grid-cols-[1fr_13rem] md:items-end">
           <div className="space-y-6">
             <p className="text-muted-foreground font-mono text-xs tracking-[0.24em] uppercase">
@@ -26,7 +25,7 @@ export function AboutPageContent({ locale }: { locale: Locale }) {
             </h2>
             <div className="max-w-2xl space-y-4 text-base leading-relaxed">
               <p>{dict.about.intro1}</p>
-              <p className="text-muted-foreground">
+              <p className="text-summary">
                 {dict.about.intro2Prefix}{' '}
                 <a
                   href={siteConfig.social.bilibili}
@@ -67,7 +66,7 @@ export function AboutPageContent({ locale }: { locale: Locale }) {
             <div key={item.label} className="border-border border-t pt-4">
               <p className="text-muted-foreground mb-4 font-mono text-xs">{item.label}</p>
               <h2 className="font-serif text-xl leading-snug">{item.title}</h2>
-              <p className="text-muted-foreground mt-3 text-sm leading-relaxed">{item.body}</p>
+              <p className="text-summary mt-3 text-sm leading-relaxed">{item.body}</p>
             </div>
           ))}
         </div>

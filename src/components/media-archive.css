@@ -1,0 +1,360 @@
+/* Works directory */
+.work-filters,
+.work-record-index,
+.work-metadata,
+.work-resources,
+.shelf-index,
+.shelf-intro span,
+.shelf-link {
+  color: var(--site-muted);
+  font: 13px/1.6 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.work-filters,
+.work-record-index,
+.work-metadata,
+.work-resources {
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.work-filters {
+  flex-wrap: wrap;
+  gap: 0 clamp(14px, 3vw, 32px);
+}
+
+.work-filters label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.work-filters label:hover {
+  color: var(--site-title);
+}
+
+.work-filters label:has(:checked) {
+  border-color: currentColor;
+  color: var(--site-accent);
+}
+
+.work-filters label:has(:focus-visible) {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}
+
+.work-filters label span {
+  font-size: 11px;
+}
+
+.work-directory {
+  border-top: 1px solid var(--site-border);
+}
+
+.work-record {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 48px);
+  padding: clamp(24px, 3vw, 36px) 0;
+  border-bottom: 1px solid var(--site-border);
+}
+
+.work-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 8/5;
+  overflow: hidden;
+  background: var(--site-surface);
+  container-type: inline-size;
+}
+
+/* Use the episode number on the unfinished film's blank title frame. */
+.work-preview:has(.work-film-leader) {
+  background: #4a342b;
+}
+
+.work-film-leader {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40%;
+  aspect-ratio: 1;
+  color: #ffe5bb;
+  border: 1px solid #ffe5bb80;
+  border-radius: 50%;
+  outline: 1px solid #ffe5bb55;
+  outline-offset: 1.5cqw;
+  font: 500 10cqw/1 var(--font-mono);
+  letter-spacing: -0.05em;
+}
+
+.work-film-leader::before,
+.work-film-leader::after {
+  content: '';
+  position: absolute;
+  width: 1px;
+  height: 14cqw;
+  background: #ffe5bb55;
+}
+
+.work-film-leader::before {
+  bottom: 76%;
+}
+
+.work-film-leader::after {
+  top: 76%;
+}
+
+.work-record-index > span {
+  padding-right: 16px;
+  color: var(--site-accent);
+  border-right: 1px solid var(--site-border);
+}
+
+.work-metadata {
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.work-attribute:is([data-kind='wip'], [data-kind='live'], [data-kind='archived']) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.work-attribute:is([data-kind='wip'], [data-kind='live'], [data-kind='archived'])::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+}
+
+.work-attribute[data-kind='live'] {
+  color: var(--site-accent);
+}
+
+.work-attribute[data-kind='wip'] {
+  color: var(--site-amber, var(--site-copy));
+}
+
+.work-record h2,
+.shelf-note h2 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  color: var(--site-title);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.work-record h2 {
+  margin-top: 18px;
+  font-size: clamp(22px, 2.65vw, 30px);
+}
+
+.work-open svg {
+  display: inline;
+  margin-inline-start: 8px;
+  vertical-align: baseline;
+  color: var(--site-accent);
+}
+
+.work-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.work-open:is(:hover, :focus-visible),
+.shelf-edition:is(:hover, :focus-visible) h2 {
+  color: var(--site-accent);
+}
+
+.work-record p,
+.shelf-note p,
+.shelf-intro p {
+  color: var(--site-copy);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.work-record p,
+.shelf-note p {
+  margin-top: 10px;
+  max-width: 60ch;
+}
+
+.work-resources {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.work-resources:empty {
+  display: none;
+}
+
+.work-resources > *,
+.shelf-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 5px;
+}
+
+.work-resources a,
+.shelf-link {
+  color: var(--site-accent);
+}
+
+.work-resources a {
+  position: relative;
+}
+
+.work-resources a:hover,
+.shelf-edition:is(:hover, :focus-visible) .shelf-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Books sit on a shared baseline, with room for different cover proportions. */
+.shelf-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--site-border);
+}
+
+.book-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  column-gap: clamp(32px, 5vw, 64px);
+}
+
+.book-shelf > li {
+  border-bottom: 1px solid var(--site-border);
+}
+
+.shelf-edition {
+  display: grid;
+  grid-template-columns: clamp(78px, 29%, 132px) minmax(0, 1fr);
+  height: 100%;
+  align-items: center;
+  gap: clamp(18px, 3vw, 32px);
+  padding: 30px 0;
+}
+
+.shelf-cover {
+  display: flex;
+  align-items: end;
+  width: 100%;
+  aspect-ratio: 5/8;
+  perspective: 650px;
+}
+
+.shelf-jacket {
+  position: relative;
+  width: 100%;
+  box-shadow:
+    1px 1px 0 #0004,
+    4px 7px 11px #0003;
+  transform-origin: left;
+}
+
+.shelf-jacket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0003, #fff2 2%, #0002 5%, #fff1 6%, transparent 10%);
+}
+
+.shelf-jacket img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.shelf-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.shelf-index::after {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: var(--site-border);
+}
+
+.shelf-note h2 {
+  font-size: clamp(18px, 1.9vw, 22px);
+}
+
+.shelf-link {
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .work-record {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .work-record-index,
+  .work-metadata {
+    gap: 6px 10px;
+    font-size: 12px;
+  }
+
+  .work-record-index > span {
+    padding-right: 10px;
+  }
+
+  .work-record h2 {
+    margin-top: 12px;
+  }
+
+  .shelf-edition {
+    padding: 20px 0;
+  }
+
+  .shelf-index {
+    margin-bottom: 6px;
+  }
+
+  .shelf-link {
+    margin-top: 0;
+  }
+
+  .shelf-note p {
+    font-size: 14px;
+    margin-top: 6px;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shelf-jacket {
+    transform: rotateY(-5deg);
+    transition: transform 180ms ease-out;
+  }
+
+  .shelf-edition:is(:hover, :focus-visible) .shelf-jacket {
+    transform: translateY(-4px);
+  }
+}

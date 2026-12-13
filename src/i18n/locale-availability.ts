@@ -1,8 +1,14 @@
 import 'server-only'
 
-import { allPosts, allWorks, allLearnings } from 'content-collections'
+import { allWorks } from 'content-collections'
+import { getLearningTopics } from '@/lib/learning'
+import { getBlogPageCount, getPublishedPosts, getPublishedTags } from '@/lib/posts'
 import { type Locale, locales } from './config'
 import type { LocaleAvailability } from './locale-availability-types'
+
+function byLocale<T>(read: (locale: Locale) => T) {
+  return Object.fromEntries(locales.map((locale) => [locale, read(locale)])) as Record<Locale, T>
+}
 
 /**
  * Build the locale availability manifest from content-collections at
@@ -14,30 +20,15 @@ import type { LocaleAvailability } from './locale-availability-types'
  * we fall back to the list page in that locale.
  */
 export function getLocaleAvailability(): LocaleAvailability {
-  const posts = Object.fromEntries(
-    locales.map((locale) => [
-      locale,
-      allPosts.filter((post) => !post.draft && post.lang === locale).map((post) => post.slug),
-    ])
-  ) as Record<Locale, string[]>
-
-  const works = Object.fromEntries(
-    locales.map((locale) => [
-      locale,
-      allWorks.filter((work) => work.lang === locale).map((work) => work.slug),
-    ])
-  ) as Record<Locale, string[]>
+  const posts = byLocale(getPublishedPosts)
 
   return {
-    posts,
-    works,
-    learning: Object.fromEntries(
-      locales.map((locale) => [
-        locale,
-        allLearnings
-          .filter((topic) => !topic.draft && topic.lang === locale)
-          .map((topic) => topic.slug),
-      ])
-    ) as Record<Locale, string[]>,
+    posts: byLocale((locale) => posts[locale].map((post) => post.slug)),
+    blogPageCount: byLocale((locale) => getBlogPageCount(posts[locale])),
+    tags: byLocale((locale) => [...getPublishedTags(locale).keys()]),
+    works: byLocale((locale) =>
+      allWorks.filter((work) => work.lang === locale).map((work) => work.slug)
+    ),
+    learning: byLocale((locale) => getLearningTopics(locale).map((topic) => topic.slug)),
   }
 }

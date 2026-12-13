@@ -14,6 +14,12 @@ describe('getReadingTime', () => {
 })
 
 describe('getTableOfContents', () => {
+  it('matches rehype-slug for hyphenated headings and inline generic types', () => {
+    expect(getTableOfContents('### `Pick<T, K>` and <em>Cache-Control</em>')).toEqual([
+      { level: 3, title: 'Pick<T, K> and Cache-Control', id: 'pickt-k-and-cache-control' },
+    ])
+  })
+
   it('extracts h1-h3 headings and skips the duplicated document title', () => {
     expect(
       getTableOfContents(

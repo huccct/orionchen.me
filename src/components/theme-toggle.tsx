@@ -9,11 +9,11 @@ export function ThemeToggle({ label = 'Toggle theme' }: { label?: string }) {
   return (
     <button
       onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-      className="hover:text-accent p-2"
+      className="theme-toggle hover:text-accent grid size-11 cursor-pointer place-items-center"
       aria-label={label}
     >
-      <Sun className="h-4 w-4 dark:hidden" />
-      <Moon className="hidden h-4 w-4 dark:block" />
+      <Moon className="size-[18px] dark:hidden" />
+      <Sun className="hidden size-[18px] dark:block" />
     </button>
   )
 }

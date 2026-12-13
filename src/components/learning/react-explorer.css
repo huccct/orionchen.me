@@ -14,7 +14,7 @@ body:has(.react-learning) {
 }
 body:has(.react-learning) > header,
 body:has(.react-learning) > footer {
-  visibility: hidden;
+  display: none;
 }
 .react-learning button,
 .react-learning a,
@@ -31,10 +31,6 @@ body:has(.react-learning) > footer {
 .react-learning :is(button, a, summary, textarea):focus-visible {
   outline: 2px solid var(--site-accent);
   outline-offset: 4px;
-}
-.react-learning ::selection {
-  background: var(--site-accent);
-  color: var(--site-bg);
 }
 .react-toolbar {
   display: flex;
@@ -73,7 +69,6 @@ body:has(.react-learning) > footer {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 6px;
 }
 .react-learning button[aria-pressed='true'] {
   color: var(--site-accent);
@@ -97,13 +92,14 @@ body:has(.react-learning) > footer {
 }
 .react-heading h2,
 .react-reference > h2 {
+  color: var(--site-title);
   font-family: var(--font-heading);
   font-size: clamp(25px, 3vw, 34px);
   font-weight: 400;
   line-height: 1.4;
 }
 .react-heading p {
-  color: var(--site-muted);
+  color: var(--site-copy);
   margin-top: 12px;
 }
 .react-map-layout {
@@ -182,6 +178,7 @@ body:has(.react-learning) > footer {
 .react-inspector h3,
 .react-trace h3,
 .react-await h3 {
+  color: var(--site-title);
   font-size: 22px;
   line-height: 1.5;
   margin: 8px 0 16px;
@@ -232,7 +229,6 @@ body:has(.react-learning) > footer {
   margin: 16px 0;
   font-size: 13px;
   line-height: 1.9;
-  border-radius: 6px;
 }
 .react-doc,
 .react-text-link {
@@ -255,7 +251,6 @@ body:has(.react-learning) > footer {
   min-height: 44px;
   border: 1px solid var(--site-accent);
   color: var(--site-accent);
-  border-radius: 6px;
   padding: 8px 18px;
   margin-top: 20px;
 }
@@ -353,7 +348,6 @@ body:has(.react-learning) > footer {
   padding: 16px;
   border: 1px solid var(--site-border);
   background: var(--site-surface);
-  border-radius: 6px;
   caret-color: var(--site-accent);
   resize: vertical;
 }

@@ -6,7 +6,7 @@ import { createMetadata } from '@/lib/seo'
 const dict = getDictionary('zh')
 
 export const metadata: Metadata = createMetadata({
-  title: '文字版首页',
+  title: '个人档案',
   path: '/classic',
   description: dict.site.homeDescription,
   keywords: ['Orion Chen', 'blog', 'writing', 'frontend', 'AI'],

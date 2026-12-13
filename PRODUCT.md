@@ -8,43 +8,43 @@ web
 
 ## Purpose
 
-A personal home for code, documentary work, writing, and reading. Visitors can
-browse published articles, discover works, read about the author, and leave a message.
+Explore Orion Chen’s writing, knowledge maps, code, documentary work and books.
+Visitors can read a post, try an experiment or leave a message in the guestbook.
 
 ## Positioning
 
-Orion Chen’s own writing, code experiments, documentary work, and book recommendations
-share one personal site.
+The site is Orion’s personal computer. The apartment, terminal and published
+pages give visitors different ways to reach the same work.
 
 ## Operating Context
 
-Visitors browse on desktop and mobile through Chinese and English routes. Writing,
-Works, and Reading are the primary navigation; About and Guestbook remain available.
-The existing implementation uses Next.js App Router, React, and content-collections.
+Chinese (`/`) and English (`/en`) open the same apartment on desktop and mobile.
+The header links directly to Writing, Knowledge Maps, Works and Reading.
+Visitors can also enter the CRT terminal and browse with links or commands.
+The site uses Next.js App Router, React, Three.js and content-collections.
 
 ## Capabilities and Constraints
 
-Preserve published content, bilingual routes, locale availability, comments, RSS,
-and book recommendations. Keep existing URL shapes and the retired town redirects.
+Keep published URLs, comments, RSS and book recommendations intact. Switching
+languages keeps visitors on the corresponding page when available and otherwise
+opens a relevant index. Preserve the redirects from `/town`, `/en/town` and `/matrix`.
 
 ## Brand Commitments
 
-In October 2026 the user retired the pixel town and chose a text-first personal site,
-using antfu.me as the aesthetic reference: quiet typography, generous whitespace,
-small personal details and polished interactions. Keep the existing handwritten
-signature. On November 11, 2026 the user chose the Matrix/Neo computer room as the default
-Chinese homepage. Keep the text-first homepage at `/classic` and the existing English
-home at `/en`; other content pages retain ordinary website navigation. Visual details live in DESIGN.md.
+Keep Orion’s handwritten signature and pixel rabbit. The desk reappears in the
+archive illustrations. Shared typography, colors and navigation connect the room
+to every section. `/classic` and `/en/classic` are Orion’s personal profiles.
+Visual and interaction details live in [DESIGN.md](DESIGN.md).
 
 ## Evidence on Hand
 
-- Published articles: `src/content/posts/`.
-- Code experiments and documentary entries: `src/content/works/`.
-- Bilingual copy and reading recommendations: `src/i18n/dictionaries/`.
-- Real book covers and their source records: `public/images/books/`.
+- Articles in `src/content/posts/` and learning topics in `src/content/learning/`.
+- Code experiments and documentary entries in `src/content/works/`.
+- Bilingual copy and reading recommendations in `src/i18n/dictionaries/`.
+- Book covers and source records in `public/images/books/`.
 
 ## Product Principles
 
-- Keep Writing, Works, and Reading recognizably part of the same site.
+- Keep every section reachable without typing a command or running WebGL.
 - Present the author’s actual content and real cover artwork.
 - Preserve access to existing content across languages and screen sizes.

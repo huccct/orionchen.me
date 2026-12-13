@@ -1,4 +1,5 @@
 import { ExperimentPreview } from '@/components/experiment-preview'
+import '@/components/room-header.css'
 import { JsonLd } from '@/components/json-ld'
 import Link from 'next/link'
 import { ArrowUpRight, Code2, Rss, Mail } from 'lucide-react'
@@ -9,10 +10,6 @@ import { getDictionary } from '@/i18n/get-dictionary'
 import { getPublishedPosts } from '@/lib/posts'
 import { createBreadcrumbJsonLd, createCollectionPageJsonLd } from '@/lib/seo'
 
-/**
- * Home page body. Used by both `/` (zh) and `/en` route shells. Filters
- * posts and works by locale once it's wired through the schema.
- */
 export function HomePageContent({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale)
   const prefix = localePathPrefix[locale]
@@ -26,7 +23,7 @@ export function HomePageContent({ locale }: { locale: Locale }) {
           createCollectionPageJsonLd({
             name: 'Orion Chen',
             description: dict.site.homeCollectionDescription,
-            path: prefix === '' ? '/' : prefix,
+            path: `${prefix}/classic`,
             locale,
           }),
           createBreadcrumbJsonLd([
@@ -34,10 +31,8 @@ export function HomePageContent({ locale }: { locale: Locale }) {
           ]),
         ]}
       />
-      <div className="personal-home">
-        <h1>
-          Orion Chen<span className="home-period">.</span>
-        </h1>
+      <div className="personal-home" data-page="profile">
+        <h1>Orion Chen</h1>
         <div className="personal-intro">
           <p>
             {en ? (
@@ -85,7 +80,8 @@ export function HomePageContent({ locale }: { locale: Locale }) {
                 <a href={siteConfig.social.bilibili}>
                   Tunan放映室 <ArrowUpRight size={13} />
                 </a>
-                . Through conversations and film, I want to explore people’s experiences and choices.
+                . Through conversations and film, I want to explore people’s experiences and
+                choices.
               </>
             ) : (
               <>

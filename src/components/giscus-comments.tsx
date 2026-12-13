@@ -5,14 +5,9 @@ import { useTheme } from 'next-themes'
 import type { Locale } from '@/i18n/config'
 import { siteConfig } from '@/lib/site-config'
 
-export function GiscusComments({
-  locale,
-  term = 'Guestbook',
-}: {
-  locale: Locale
-  term?: string
-}) {
+export function GiscusComments({ locale, term = 'Guestbook' }: { locale: Locale; term?: string }) {
   const { resolvedTheme } = useTheme()
+  const inReader = typeof window !== 'undefined' && window.frameElement?.closest('.matrix-reader')
 
   return (
     <Giscus
@@ -26,7 +21,7 @@ export function GiscusComments({
       reactionsEnabled="1"
       emitMetadata="0"
       inputPosition="top"
-      theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
+      theme={inReader || resolvedTheme === 'dark' ? 'dark' : 'light'}
       lang={locale === 'zh' ? 'zh-CN' : 'en'}
       loading="lazy"
     />

@@ -27,10 +27,7 @@ export function getReadingTime(content: string): ReadingTime {
   }
 }
 
-export function getTableOfContents(
-  content: string,
-  documentTitle?: string
-): TableOfContentsItem[] {
+export function getTableOfContents(content: string, documentTitle?: string): TableOfContentsItem[] {
   const slugger = createSlugger()
   const headings: TableOfContentsItem[] = []
   let inCodeFence = false
@@ -82,8 +79,7 @@ function stripInlineMarkdown(value: string) {
   return value
     .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/<[^>]+>/g, '')
+    .replace(/`([^`]+)`|<[^>]+>/g, '$1')
     .replace(/[*_~]/g, '')
     .replace(/\\([\\`*{}[\]()#+\-.!_>])/g, '$1')
     .replace(/\s+/g, ' ')
@@ -113,6 +109,6 @@ function createSlugger() {
 function slug(value: string) {
   return value
     .toLowerCase()
-    .replace(/[^\p{Letter}\p{Mark}\p{Number}_ ]+/gu, '')
+    .replace(/[^\p{Letter}\p{Mark}\p{Number}_ -]+/gu, '')
     .replace(/ /g, '-')
 }

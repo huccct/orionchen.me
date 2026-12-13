@@ -5,7 +5,7 @@ import { Plausible } from '@/components/plausible'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { ThemeProvider } from '@/components/theme-provider'
-import { geistMono, geistSans, newsreader, notoSerifSC } from '@/lib/fonts'
+import { geistMono, geistSans } from '@/lib/fonts'
 import { createMetadata, createPersonJsonLd, createWebSiteJsonLd } from '@/lib/seo'
 import './globals.css'
 
@@ -35,7 +35,7 @@ export default function RootLayout({
   return (
     <html
       lang="zh-CN"
-      className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} ${notoSerifSC.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col" suppressHydrationWarning>

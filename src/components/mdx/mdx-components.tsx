@@ -10,11 +10,14 @@ export const mdxComponents = {
     <h3 className="mt-6 mb-3 scroll-mt-24 font-serif text-xl text-balance" {...props} />
   ),
   a: (props: ComponentPropsWithoutRef<'a'>) => (
-    <a className="text-accent break-words underline-offset-4 hover:underline" {...props} />
+    <a
+      className="text-accent decoration-accent/50 hover:decoration-accent break-words underline underline-offset-4"
+      {...props}
+    />
   ),
   pre: (props: ComponentPropsWithoutRef<'pre'>) => (
     <pre
-      className="border-border bg-card my-4 max-w-full overflow-x-auto rounded-md border p-3 text-sm sm:p-4"
+      className="border-border my-4 max-w-full overflow-x-auto border p-3 text-sm sm:p-4"
       {...props}
     />
   ),

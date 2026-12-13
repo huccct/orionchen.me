@@ -1,49 +1,63 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { Work } from '@/content/schemas'
 import type { Dictionary } from '@/i18n/get-dictionary'
-import { Tabs, TabsList, TabsTrigger } from './ui/tabs'
 import { WorkCard } from './work-card'
 
 const KINDS = ['all', 'code', 'documentary', 'writing'] as const
 
 export function WorksFilter({
-  dict,
+  labels,
   pathPrefix = '',
   works,
 }: {
-  dict: Dictionary
+  labels: Dictionary['works']
   pathPrefix?: string
   works: Work[]
 }) {
+  const name = useId()
   const [kind, setKind] = useState<(typeof KINDS)[number]>('all')
-  const visibleKinds = KINDS.filter((item) =>
-    item === 'all' ? true : works.some((work) => work.type === item)
-  )
-  const filtered = kind === 'all' ? works : works.filter((work) => work.type === kind)
+  const filters = KINDS.map((key) => ({
+    key,
+    count: key === 'all' ? works.length : works.filter((work) => work.type === key).length,
+  })).filter(({ count }) => count > 0)
 
   return (
     <>
-      {visibleKinds.length > 2 && (
-        <Tabs
-          value={kind}
-          onValueChange={(value) => setKind(value as (typeof KINDS)[number])}
-          className="mb-6 min-h-11"
-        >
-          <TabsList className="max-w-full [scrollbar-width:none] overflow-x-auto overflow-y-hidden [&::-webkit-scrollbar]:hidden">
-            {visibleKinds.map((item) => (
-              <TabsTrigger key={item} value={item}>
-                {dict.works.filters[item]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+      {filters.length > 2 && (
+        <fieldset className="work-filters">
+          <legend className="sr-only">
+            {works[0]?.lang === 'zh' ? '按类型筛选作品' : 'Filter works by type'}
+          </legend>
+          {filters.map(({ key, count }) => (
+            <label key={key}>
+              <input
+                className="sr-only"
+                name={name}
+                type="radio"
+                value={key}
+                checked={kind === key}
+                onChange={() => setKind(key)}
+              />
+              {labels.filters[key]}
+              <span>{String(count).padStart(2, '0')}</span>
+            </label>
+          ))}
+        </fieldset>
       )}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        {filtered.map((work) => (
-          <WorkCard key={work.slug} labels={dict.works} pathPrefix={pathPrefix} work={work} />
-        ))}
+      <div className="work-directory">
+        {works.map((work, index) =>
+          kind === 'all' || work.type === kind ? (
+            <WorkCard
+              key={work.slug}
+              labels={labels}
+              pathPrefix={pathPrefix}
+              work={work}
+              index={index}
+            />
+          ) : null
+        )}
       </div>
     </>
   )

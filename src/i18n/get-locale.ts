@@ -45,7 +45,6 @@ export function buildLocalePath(
 ): string {
   const stripped = stripLocale(pathname)
   const prefix = localePathPrefix[locale]
-  if (stripped === '/classic' && locale === 'en') return '/en'
   const target = stripped === '/' ? prefix || '/' : `${prefix}${stripped}`
 
   if (!availability) return target
@@ -70,6 +69,14 @@ function checkAvailability(
   // SSR on a 404 response sets pathname to `/_not-found`; sending the
   // visitor to `/en/_not-found` is silly. Send them to the locale root.
   if (strippedPath === '/_not-found') return '/'
+
+  const pageMatch = /^\/blog\/page\/([^/]+)$/.exec(strippedPath)
+  if (pageMatch) {
+    const page = pageMatch[1]!
+    return /^[1-9]\d*$/.test(page) && Number(page) <= availability.blogPageCount[target]
+      ? null
+      : '/blog'
+  }
 
   const postMatch = /^\/blog\/([^/]+)$/.exec(strippedPath)
 
@@ -97,17 +104,11 @@ function checkAvailability(
     return null
   }
 
-  // Tag pages: when target locale has no posts under that tag the index
-  // is the safe fallback. Cheaper to always send visitors to /tags than
-  // to plumb tag→locale availability.
   const tagMatch = /^\/tags\/([^/]+)$/.exec(strippedPath)
 
   if (tagMatch) {
-    const hasAnyPost = availability.posts[target].length > 0
-
-    if (!hasAnyPost) return '/blog'
-
-    return null
+    if (!availability.posts[target].length) return '/blog'
+    return availability.tags[target].includes(decodeURIComponent(tagMatch[1]!)) ? null : '/tags'
   }
 
   return null

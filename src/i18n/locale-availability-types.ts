@@ -8,5 +8,7 @@ import type { Locale } from './config'
 export type LocaleAvailability = {
   learning?: Record<Locale, string[]>
   posts: Record<Locale, string[]>
+  blogPageCount: Record<Locale, number>
+  tags: Record<Locale, string[]>
   works: Record<Locale, string[]>
 }

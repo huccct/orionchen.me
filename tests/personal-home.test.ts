@@ -7,6 +7,7 @@ import { HomePageContent } from '@/components/page-content/home-page-content'
 import { ReadingPageContent } from '@/components/page-content/reading-page-content'
 import { RoomHeader } from '@/components/room-header'
 import { BlogFilter } from '@/components/blog-filter'
+import { searchPosts } from '@/components/blog-search'
 import { getDictionary } from '@/i18n/get-dictionary'
 import type { PublishedPost } from '@/lib/posts'
 
@@ -54,8 +55,20 @@ it('groups consecutive article years once while retaining older-page navigation'
     })
   )
   expect(html.match(/class="writing-year"/g)).toHaveLength(2)
+  expect(html).toContain('type="search"')
   expect(html).toContain('href="/en/blog/c"')
   expect(html).toContain('href="/en/blog/page/2"')
+})
+
+it('matches terms across titles, summaries and tags, restoring the archive on clear', () => {
+  const posts = [
+    { title: 'Next.js', date: '2026-01-02', slug: 'intro', tags: [] },
+    { title: 'Next.js', date: '2026-01-01', slug: 'caching', summary: '缓存策略', tags: ['Web'] },
+  ]
+  expect(searchPosts(posts, '  ＮＥＸＴ.js   缓存 web ')).toEqual([posts[1]])
+  expect(searchPosts(posts, 'next.js')).toEqual(posts)
+  expect(searchPosts(posts, 'unmatched')).toEqual([])
+  expect(searchPosts(posts, '  ')).toBeNull()
 })
 
 it('shows article context and local artwork without requiring every post to have an image', async () => {

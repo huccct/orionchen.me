@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { MuscleExplorer } from '@/components/learning/muscle-explorer'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Folder } from 'lucide-react'
 import { MDXContent } from '@content-collections/mdx/react'
 import { DatabaseExplorer } from '@/components/learning/database-explorer'
 import { databaseBranches } from '@/components/learning/database-data'
@@ -86,12 +86,12 @@ export function LearningIndexContent({ locale }: { locale: Locale }) {
           <article key={`${lang}-${slug}`}>
             <Link href={`${localePathPrefix[lang]}/learning/${slug}`} className="learning-entry">
               <div className="learning-entry-copy">
+                <div className="learning-entry-path">
+                  <Folder size={15} aria-hidden />
+                  <span aria-hidden>{slug}/</span>
+                  {!zh && lang === 'zh' && <span lang="en">In Chinese</span>}
+                </div>
                 <h2>{title}</h2>
-                {!zh && lang === 'zh' && (
-                  <span className="learning-language" lang="en">
-                    In Chinese
-                  </span>
-                )}
                 <p>{summary}</p>
                 <span className="learning-entry-action">
                   {zh ? '展开知识地图' : 'Explore the knowledge map'}
@@ -104,8 +104,8 @@ export function LearningIndexContent({ locale }: { locale: Locale }) {
                   alt="人体肌肉前后视教学图"
                   width={1536}
                   height={1024}
-                  sizes="(max-width: 600px) 100vw, 520px"
-                  className="max-h-72 w-full rounded-lg bg-white object-contain"
+                  sizes="(max-width: 760px) 100vw, 464px"
+                  className="bg-card max-h-60 w-full object-contain dark:brightness-80"
                 />
               )}
               {mapPreviews[slug] && (
@@ -201,7 +201,7 @@ export function LearningTopicContent({ locale, slug }: { locale: Locale; slug: s
         </Link>
       </nav>
       <header className="mb-8 space-y-3">
-        <h1 className="font-serif text-3xl leading-tight text-balance break-words sm:text-4xl">
+        <h1 className="text-title font-heading text-3xl leading-tight text-balance break-words sm:text-4xl">
           {topic.title}
         </h1>
         <p className="text-muted-foreground text-xs">

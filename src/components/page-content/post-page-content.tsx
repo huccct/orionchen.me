@@ -1,7 +1,7 @@
 import { MDXContent } from '@content-collections/mdx/react'
 import Link from 'next/link'
 import '@/components/room-header.css'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ArrowRight, FileText } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { EarlyContentBanner } from '@/components/early-content-banner'
 import { JsonLd } from '@/components/json-ld'
@@ -9,9 +9,9 @@ import { mdxComponents } from '@/components/mdx/mdx-components'
 import type { Locale } from '@/i18n/config'
 import { localePathPrefix } from '@/i18n/config'
 import { format, type Dictionary, getDictionary } from '@/i18n/get-dictionary'
-import type { TableOfContentsItem } from '@/lib/post-metadata'
 import { getPostWithNeighbors, type PublishedPost } from '@/lib/posts'
 import { createBlogPostingJsonLd, createBreadcrumbJsonLd } from '@/lib/seo'
+import { PostOutline } from './post-outline'
 
 export function PostPageContent({ locale, slug }: { locale: Locale; slug: string }) {
   const dict = getDictionary(locale)
@@ -21,7 +21,10 @@ export function PostPageContent({ locale, slug }: { locale: Locale; slug: string
   if (!post) notFound()
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-10 lg:grid-cols-[minmax(0,42rem)_14rem] lg:items-start lg:justify-center">
+    <article
+      data-page="post"
+      className="mx-auto w-full max-w-2xl min-w-0 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,42rem)_14rem] lg:items-start lg:justify-center lg:gap-x-12"
+    >
       <JsonLd
         data={[
           createBlogPostingJsonLd(post),
@@ -32,37 +35,50 @@ export function PostPageContent({ locale, slug }: { locale: Locale; slug: string
           ]),
         ]}
       />
-      <article data-page="post" className="mx-auto w-full max-w-2xl min-w-0 lg:mx-0">
+      <header className="border-border pb-6 lg:mb-10 lg:border-b">
         <nav
           className="room-navigation detail-navigation"
           aria-label={locale === 'zh' ? '阅读导航' : 'Reading navigation'}
         >
-          <Link
-            className="hover:text-accent inline-flex min-h-11 items-center gap-2"
-            href={prefix || '/'}
-          >
+          <Link className="shrink-0" href={`${prefix}/blog`}>
             <ArrowLeft size={15} />
-            {locale === 'zh' ? '回到首页' : 'Home'}
+            {locale === 'zh' ? '全部文章' : 'Writing archive'}
           </Link>
-          <Link
-            className="hover:text-accent inline-flex min-h-11 items-center"
-            href={`${prefix}/blog`}
-          >
-            {locale === 'zh' ? '文章目录' : 'Writing archive'}
-          </Link>
+          <span className="flex min-w-0 items-center gap-2">
+            <FileText className="shrink-0" size={14} aria-hidden />
+            <span className="truncate">{post.slug}.mdx</span>
+          </span>
         </nav>
-        <header className="mb-8 space-y-3">
-          <h1 className="font-serif text-3xl leading-tight text-balance break-words sm:text-4xl">
-            {post.title}
-          </h1>
-          <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs">
-            <time dateTime={post.date}>{post.date}</time>
-            <span aria-hidden="true">/</span>
-            <span>{format(dict.blog.readingTime, { minutes: post.readingTime.minutes })}</span>
-          </div>
-        </header>
+        <h1 className="text-title font-heading text-[1.75rem] leading-[1.4] font-semibold tracking-[-0.025em] text-balance break-words sm:text-[2.2rem]">
+          {post.title}
+        </h1>
+        {post.summary && (
+          <p className="text-summary mt-5 text-base leading-[1.85] text-pretty">{post.summary}</p>
+        )}
+        <div className="text-muted-foreground mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs">
+          <time dateTime={post.date} className="font-mono">
+            {post.date}
+          </time>
+          <span>{format(dict.blog.readingTime, { minutes: post.readingTime.minutes })}</span>
+          {post.tags.map((tag) => (
+            <Link
+              className="text-accent inline-flex min-h-8 items-center underline-offset-4 hover:underline"
+              key={tag}
+              href={`${prefix}/tags/${encodeURIComponent(tag)}`}
+            >
+              {tag}
+            </Link>
+          ))}
+        </div>
+      </header>
+      <PostOutline
+        label={dict.blog.tableOfContents}
+        ariaLabel={dict.blog.tocAria}
+        items={post.tableOfContents}
+      />
+      <div className="min-w-0 lg:col-start-1">
         {post.earlyContent && <EarlyContentBanner message={dict.blog.earlyContent} />}
-        <div className="prose min-w-0">
+        <div className="prose min-w-0 leading-[1.9] sm:text-[1.0625rem] [&_h2]:mt-12 [&_h2]:text-[1.55em] [&_h2]:leading-snug [&_h3]:mt-9 [&_h3]:leading-snug [&>*:first-child]:mt-0">
           <MDXContent code={post.body} components={mdxComponents} />
         </div>
         <PostNavigation
@@ -71,37 +87,8 @@ export function PostPageContent({ locale, slug }: { locale: Locale; slug: string
           olderPost={olderPost}
           pathPrefix={prefix}
         />
-      </article>
-      <PostTableOfContents dict={dict} items={post.tableOfContents} />
-    </div>
-  )
-}
-
-function PostTableOfContents({ dict, items }: { dict: Dictionary; items: TableOfContentsItem[] }) {
-  if (items.length === 0) return null
-
-  return (
-    <aside className="sticky top-24 hidden max-h-[calc(100vh-7rem)] overflow-y-auto lg:block">
-      <nav aria-label={dict.blog.tocAria} className="border-border/80 border-l py-1 pl-4">
-        <div className="text-muted-foreground mb-3 font-mono text-xs tracking-normal">
-          {dict.blog.tableOfContents}
-        </div>
-        <ol className="space-y-2">
-          {items.map((item) => (
-            <li key={`${item.id}-${item.title}`}>
-              <a
-                href={`#${item.id}`}
-                className={`text-muted-foreground hover:text-accent block text-sm leading-snug transition-colors ${
-                  item.level === 3 ? 'pl-3 text-xs' : ''
-                }`}
-              >
-                {item.title}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-    </aside>
+      </div>
+    </article>
   )
 }
 
@@ -119,7 +106,7 @@ function PostNavigation({
   if (!newerPost && !olderPost) return null
 
   return (
-    <nav className="border-border mt-12 grid gap-3 border-t pt-6 md:grid-cols-2">
+    <nav className="border-border mt-14 grid gap-8 border-t pt-7 md:grid-cols-2">
       {newerPost ? (
         <PostNavigationLink
           label={dict.blog.previousPost}
@@ -157,12 +144,14 @@ function PostNavigationLink({
   return (
     <Link
       href={`${pathPrefix}/blog/${post.slug}`}
-      className={`border-border hover:border-accent block rounded-md border p-4 transition-colors ${
-        align === 'end' ? 'md:text-right' : ''
-      }`}
+      className={`hover:text-accent block ${align === 'end' ? 'md:text-right' : ''}`}
     >
-      <div className="text-muted-foreground font-mono text-xs">{label}</div>
-      <div className="mt-2 font-serif text-base break-words">{post.title}</div>
+      <div className="text-muted-foreground inline-flex items-center gap-2 text-xs">
+        {align === 'start' && <ArrowLeft size={14} aria-hidden />}
+        {label}
+        {align === 'end' && <ArrowRight size={14} aria-hidden />}
+      </div>
+      <div className="mt-2 font-serif text-lg leading-relaxed break-words">{post.title}</div>
       <time dateTime={post.date} className="text-muted-foreground mt-1 block font-mono text-xs">
         {post.date}
       </time>
