@@ -1047,6 +1047,9 @@ body:has(.room-header)::after {
 html[data-reader] {
   scrollbar-width: thin;
 }
+html[data-reader] body {
+  background: transparent;
+}
 html[data-reader] body::before,
 html[data-reader] body::after,
 html[data-reader] :is(.site-header, .site-footer, .detail-navigation, .theme-toggle) {

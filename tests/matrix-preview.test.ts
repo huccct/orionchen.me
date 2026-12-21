@@ -35,7 +35,7 @@ it('offers an accessible terminal without mixing in website chrome', () => {
   expect(room).toContain('aria-label="终端指令"')
 })
 
-it('keeps the glass in view while orbiting and lands square on the terminal', () => {
+it('keeps the glass in view while orbiting and fills the viewport with the CRT at every aspect ratio', () => {
   for (const aspect of [390 / 844, 820 / 1180, 1440 / 900, 21 / 9]) {
     const camera = new PerspectiveCamera(34, aspect, 0.05, 80)
     for (const yaw of [-0.54, 0, 0.45]) {
@@ -47,9 +47,10 @@ it('keeps the glass in view while orbiting and lands square on the terminal', ()
         }
       }
       frameCamera(camera, 1, yaw, 1.5)
-      const edge = new Vector3(1.27, 1.91, 0.06).project(camera)
-      expect(edge.x).toBeCloseTo(Math.min(0.86, 1.115 / aspect))
-      expect(edge.y).toBeCloseTo(0)
+      const edge = new Vector3(1.27, 2.79, 0.06).project(camera)
+      expect(edge.x).toBeCloseTo(0.9)
+      expect(edge.y).toBeCloseTo(0.88)
+      expect(camera.aspect).toBe(aspect)
       frameCamera(camera, 1, yaw, 1.5, 0, 900, true)
       const corner = new Vector3(1.22, 2.74, 0.06).project(camera)
       expect(Math.min(corner.x, corner.y)).toBeGreaterThan(1)

@@ -145,9 +145,10 @@ function animateDesk(stage: HTMLElement) {
   observer.observe(stage.parentElement!, { attributes: true, attributeFilter: ['data-close'] })
   function resize() {
     if (!world) {
-      const target = Math.min(room.clientWidth * 0.91, room.clientHeight * 1.18)
+      const x = (room.clientWidth * 0.9) / screen.offsetWidth
+      const y = (room.clientHeight * 0.88) / screen.offsetHeight
       const desk = Math.min(room.clientWidth * 0.65, room.clientHeight * 0.46)
-      stage.style.setProperty('--advance', String(target / screen.offsetWidth))
+      stage.style.setProperty('--advance', `${x}, ${y}`)
       stage.style.setProperty('--approach', String(desk / screen.offsetWidth))
     }
     refresh()
@@ -166,7 +167,7 @@ function animateDesk(stage: HTMLElement) {
   if (window.WebGL2RenderingContext) {
     import('./room')
       .then(({ createRoom }) => {
-        if (disposed || !canvas.getContext('webgl2', { antialias: true, alpha: false })) return
+        if (disposed || !canvas.getContext('webgl2', { antialias: true, alpha: true })) return
         world = createRoom(stage, canvas, atlas)
         refresh()
       })

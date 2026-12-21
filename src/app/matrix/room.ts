@@ -9,6 +9,12 @@ import { createTable } from './table'
 import { createWindow } from './window'
 
 const { clamp, lerp, damp, smootherstep } = THREE.MathUtils
+const tubeWidth = 2.54
+const tubeHeight = 1.76
+
+// Leave just the moulded lip around the glass when the camera settles.
+const fillX = 0.9
+const fillY = 0.88
 
 export function frameCamera(
   camera: THREE.PerspectiveCamera,
@@ -27,7 +33,7 @@ export function frameCamera(
   const far = lerp(12.65 - wide * 1.21, desk, close)
   const near = entering
     ? 0.06 + Math.min(2.2 / camera.aspect, 1.48) / scale
-    : 0.06 + 2.54 / (scale * Math.min(0.86 * camera.aspect, 1.115))
+    : 0.06 + tubeHeight / (scale * fillY)
   const radius = lerp(far, near, zoom)
   const angle = (lerp(0.125, 0.165 + portrait * 0.09, close) + yaw) * (1 - zoom)
   // Frame the furniture on both sides, keeping ~150px of glass on smaller displays.
@@ -36,6 +42,13 @@ export function frameCamera(
   camera.fov = lerp(34, 44, overview)
   camera.zoom = lerp(1, framing, overview)
   camera.updateProjectionMatrix()
+  if (!entering && zoom > 0.7) {
+    // Fit the glass to the viewport only in the last part of the approach.
+    // The HTML beneath it reflows at its own native pixel dimensions.
+    const fit = (camera.aspect * fillX * tubeHeight) / (fillY * tubeWidth)
+    camera.projectionMatrix.elements[0] *= lerp(1, fit, smootherstep(zoom, 0.7, 1))
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  }
   camera.position.set(
     Math.sin(angle) * radius,
     lerp(lerp(4.08, 2.77 + 0.19 * (desk - 8.04), close) + lift, 1.91, zoom),
@@ -46,11 +59,11 @@ export function frameCamera(
 }
 
 function tube() {
-  const face = new THREE.PlaneGeometry(2.54, 1.76, 52, 36)
+  const face = new THREE.PlaneGeometry(tubeWidth, tubeHeight, 52, 36)
   const points = face.getAttribute('position')
   for (let i = 0; i < points.count; i++) {
-    const x = points.getX(i) / 1.27
-    const y = points.getY(i) / 0.88
+    const x = (2 * points.getX(i)) / tubeWidth
+    const y = (2 * points.getY(i)) / tubeHeight
     points.setZ(i, 0.022 + 0.083 * (1 - x ** 2) * (1 - y ** 2))
   }
   const glass = new THREE.Mesh(
@@ -59,6 +72,7 @@ function tube() {
       uniforms: {
         light: { value: 0 },
         lamp: { value: 0 },
+        transmission: { value: 0 },
       },
       vertexShader: `
         varying vec2 pane;
@@ -72,7 +86,7 @@ function tube() {
       fragmentShader: `
         varying vec2 pane;
         varying vec3 eye;
-        uniform float light, lamp;
+        uniform float light, lamp, transmission;
         void main() {
           // Reflections travel along the steep shoulders of the convex tube.
           vec2 p = abs(pane);
@@ -85,8 +99,13 @@ function tube() {
           vec3 color = vec3(.0007, .009, .003) * (1. - .5 * rim);
           color += vec3(.024,.14,.068) * (.58 * gloss + .39 * glint) * (1. + light);
           color += vec3(.083,.039,.008) * lamp * glint * smoothstep(.0,.95,-pane.x);
-          gl_FragColor = vec4(color, 1.);
+          // Write the tube's alpha directly. The browser composites the live
+          // display behind this pane, with the housing still fully opaque.
+          float scan = .018 * (1. + cos(gl_FragCoord.y * 2.0944));
+          float opacity = clamp(.02 + scan + .48 * rim * rim + .32 * glint, 0., 1.);
+          gl_FragColor = vec4(color, mix(1., opacity, transmission));
           #include <colorspace_fragment>
+          gl_FragColor.rgb *= gl_FragColor.a;
         }`,
     })
   )
@@ -216,7 +235,7 @@ export function createRoom(
 ) {
   const desk = stage.parentElement!
   const room = desk.parentElement!
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false })
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
@@ -300,6 +319,7 @@ export function createRoom(
   // Project the real buttons into the same camera as their physical counterparts.
   // Native text, keyboard focus and hit areas stay aligned even while orbiting.
   const screen = stage.querySelector<HTMLButtonElement>('.matrix-glass')!
+  const display = room.querySelector<HTMLElement>('.matrix-monitor-content')!
   const targets = [
     { selector: '.matrix-lamp', part: lamp.lamp, x: -2.43, y: 2.12, z: 0.49, w: 0.82, h: 0.73 },
     { selector: '.matrix-knobs', part: monitor.knobs, x: 0.86, y: 0.75, z: 0.16, w: 0.58, h: 0.22 },
@@ -310,6 +330,7 @@ export function createRoom(
   }))
   const projection = new THREE.Matrix4()
   const model = new THREE.Matrix4()
+  const displayCorner = new THREE.Vector3(-tubeWidth / 2, 1.91 + tubeHeight / 2, 0.06)
   let width = 0,
     height = 0
   function projectControls() {
@@ -333,6 +354,17 @@ export function createRoom(
       button.style.transform = 'matrix3d(' + model.elements.join(',') + ')'
     }
     place(screen, 2.5, 1.725, 0, 1.91, 0.07)
+    if (zoom === 1) {
+      // The camera is square to the tube. Snap the iframe to whole pixels
+      // so the compositor doesn't resample its text while reading.
+      const { x, y } = displayCorner.clone().applyMatrix4(projection).round()
+      display.style.setProperty('--tube-transform', `translate(${x}px, ${y}px)`)
+    } else if (zoom > 0) {
+      model.makeScale(tubeWidth / (width * fillX), -tubeHeight / (height * fillY), 1)
+      model.setPosition(displayCorner)
+      model.premultiply(projection)
+      display.style.setProperty('--tube-transform', 'matrix3d(' + model.elements.join(',') + ')')
+    }
     for (const t of targets) place(t.button, t.w, t.h, t.x, t.y, t.z, t.part === keyboard)
   }
   const tilt = new THREE.Matrix4().makeRotationX(-Math.PI / 2)
@@ -435,6 +467,8 @@ export function createRoom(
     if (resized) {
       width = w
       height = h
+      display.style.setProperty('--tube-width', Math.round(w * fillX) + 'px')
+      display.style.setProperty('--tube-height', Math.round(h * fillY) + 'px')
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(2600000 / (w * h))))
       renderer.setSize(w, h, false)
       camera.aspect = w / h
@@ -480,6 +514,8 @@ export function createRoom(
     phosphor.intensity = (day ? 0.6 : 1.08) + matrix * 1.2
     glass.material.uniforms.light!.value = Number(day)
     glass.material.uniforms.lamp!.value = power ? 1 - matrix : 0
+    glass.material.uniforms.transmission!.value =
+      zoomed && !entering ? smootherstep(zoom, 0.64, 1) : 0
     lamp.bulb.color.set(power ? (active ? 0xaaffbd : 0xffefbc) : 0x403b30)
     spot.color.set(active ? 0x47fd8b : 0xffb764)
     bounce.color.set(active ? 0x1aff5b : 0xff952a)

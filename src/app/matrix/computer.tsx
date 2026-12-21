@@ -71,27 +71,50 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
   const [paused, setPaused] = useState(false)
   const [matrix, setMatrix] = useState(false)
   const [zoomed, setZoomed] = useState(false)
-  const [readerExpanded, setReaderExpanded] = useState(false)
+  const [fullscreen, setFullscreen] = useState(false)
   const [command, setCommand] = useState('')
   const [transcript, setTranscript] = useState<{ command: string; output: string }[]>([])
   const [showIntro, setShowIntro] = useState(true)
   const [activePath, setActivePath] = useState<string | null>(null)
   const [frameLoading, setFrameLoading] = useState(false)
   const commandRef = useRef<HTMLInputElement>(null)
+  const roomRef = useRef<HTMLDivElement>(null)
   const power = useRef<HTMLButtonElement>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
+
+  const exitFullscreen = useCallback(() => {
+    if (roomRef.current && document.fullscreenElement === roomRef.current)
+      void document.exitFullscreen()
+    else setFullscreen(false)
+  }, [])
 
   const goBack = useCallback(() => {
     if (activePath) {
       setActivePath(null)
-      setReaderExpanded(false)
     } else {
+      exitFullscreen()
       if (window.location.hash === '#terminal')
         window.history.replaceState(null, '', window.location.pathname)
       setZoomed(false)
       requestAnimationFrame(() => power.current?.focus({ preventScroll: true }))
     }
-  }, [activePath])
+  }, [activePath, exitFullscreen])
+
+  useEffect(() => {
+    if (!document.fullscreenEnabled) return
+    function syncFullscreen() {
+      setFullscreen(document.fullscreenElement === roomRef.current)
+    }
+    document.addEventListener('fullscreenchange', syncFullscreen)
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen)
+  }, [])
+
+  function toggleFullscreen() {
+    if (fullscreen) return exitFullscreen()
+    if (!document.fullscreenEnabled) return setFullscreen(true)
+    // Embedded browsers can decline native fullscreen. Fill the tab instead.
+    void roomRef.current?.requestFullscreen().catch(() => setFullscreen(true))
+  }
 
   useEffect(() => {
     function openTerminal() {
@@ -104,11 +127,19 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing || event.repeat)
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.isComposing ||
+        event.repeat
+      )
         return
       if (event.key === 'Escape' && zoomed) {
         event.preventDefault()
-        goBack()
+        if (fullscreen || document.fullscreenElement) exitFullscreen()
+        else goBack()
         return
       }
       if (
@@ -122,9 +153,14 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
       if (event.code === 'KeyM') setMatrix((on) => !on)
       if (event.key === 'Enter' && event.target === document.body) setZoomed(true)
     }
+    const reader = frameLoading ? null : iframeRef.current?.contentWindow
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [zoomed, goBack])
+    reader?.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      reader?.removeEventListener('keydown', onKey)
+    }
+  }, [zoomed, goBack, fullscreen, frameLoading, exitFullscreen])
 
   useEffect(() => {
     if (!zoomed || activePath) return
@@ -202,10 +238,7 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
     const frame = iframeRef.current
     const doc = frame?.contentDocument
     if (!doc || !frame?.contentWindow) return
-    doc.documentElement.dataset.reader = 'true'
-    frame.contentWindow.addEventListener('keydown', (event) => {
-      if (!event.defaultPrevented && event.key === 'Escape' && !event.isComposing) goBack()
-    })
+    doc.documentElement.setAttribute('data-reader', 'true')
     doc.addEventListener(
       'click',
       (event) => {
@@ -244,6 +277,13 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
     frame.focus()
   }
 
+  const fullscreenLabel = fullscreen
+    ? en
+      ? 'Exit fullscreen'
+      : '退出全屏'
+    : en
+      ? 'Fullscreen'
+      : '全屏'
   const directory = (
     <div className="matrix-terminal-posts" aria-label={en ? 'Writing directory' : '文章目录'}>
       {posts.map((post, index) => (
@@ -286,9 +326,10 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
   return (
     <div className="matrix-computer-world">
       <div
+        ref={roomRef}
         className="matrix-room"
         data-zoomed={zoomed}
-        data-expanded={readerExpanded}
+        data-fullscreen={fullscreen}
         data-paused={paused}
         data-lamp={lamp}
         data-matrix={matrix}
@@ -305,7 +346,7 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
           paused={paused}
           zoomed={zoomed}
         />
-        {zoomed && !readerExpanded && (
+        {zoomed && (
           <button
             className="matrix-backdrop"
             aria-label={
@@ -323,21 +364,23 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
           <div className="matrix-reader-bar">
             <button onClick={goBack}>
               <ArrowLeft size={15} aria-hidden />{' '}
-              {activePath ? (en ? 'Terminal' : '终端') : en ? 'Desk' : '桌面'} <kbd>Esc</kbd>
+              {activePath ? (en ? 'Terminal' : '终端') : en ? 'Desk' : '桌面'}{' '}
+              {!fullscreen && <kbd>Esc</kbd>}
+            </button>
+            <button
+              className="matrix-expand"
+              aria-label={fullscreenLabel}
+              title={fullscreenLabel}
+              onClick={toggleFullscreen}
+            >
+              {fullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              <span>{fullscreenLabel}</span>
+              {fullscreen && <kbd>Esc</kbd>}
             </button>
             {activePath ? (
-              <>
-                <button
-                  className="matrix-expand"
-                  onClick={() => setReaderExpanded(!readerExpanded)}
-                >
-                  {readerExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-                  {readerExpanded ? (en ? 'Restore' : '还原') : en ? 'Expand' : '展开'}
-                </button>
-                <a href={activePath} target="_blank" rel="noopener noreferrer">
-                  {en ? 'Open in tab' : '独立阅读'} <ArrowUpRight size={15} />
-                </a>
-              </>
+              <a href={activePath} target="_blank" rel="noopener noreferrer">
+                {en ? 'Open in tab' : '独立阅读'} <ArrowUpRight size={15} />
+              </a>
             ) : (
               <button onClick={() => runCommand('help')}>
                 {en ? 'Commands' : '指令帮助'} <kbd>help</kbd>
