@@ -95,7 +95,8 @@ body:has(.matrix-room[data-launching]) .site-header,
   --portrait: url('/images/matrix/night-portrait.webp');
   position: relative;
   height: 100dvh;
-  overflow: hidden;
+  /* Fragment navigation inside the reader must never scroll the whole CRT. */
+  overflow: clip;
   isolation: isolate;
 }
 .matrix-room[data-lamp='false'] {

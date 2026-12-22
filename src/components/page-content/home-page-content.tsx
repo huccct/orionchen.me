@@ -1,4 +1,3 @@
-import { ExperimentPreview } from '@/components/experiment-preview'
 import '@/components/room-header.css'
 import { JsonLd } from '@/components/json-ld'
 import Link from 'next/link'
@@ -56,26 +55,6 @@ export function HomePageContent({ locale }: { locale: Locale }) {
           <p>
             {en ? (
               <>
-                I make small interactive experiments, collected in{' '}
-                <a href="https://huccct.github.io/vibe/">
-                  Vibe <ArrowUpRight size={13} />
-                </a>
-                . Two experiments to discover each visit. Open one and try it.
-              </>
-            ) : (
-              <>
-                喜欢把想法做成能运行的东西。最近做的一些互动小实验，放在{' '}
-                <a href="https://huccct.github.io/vibe/">
-                  Vibe 大合集 <ArrowUpRight size={13} />
-                </a>
-                里。每次来，遇见两件不同的小作品，欢迎打开玩玩。
-              </>
-            )}
-          </p>
-          <ExperimentPreview locale={locale} />
-          <p>
-            {en ? (
-              <>
                 Beyond code, I’m starting to explore documentary filmmaking. My video account is{' '}
                 <a href={siteConfig.social.bilibili}>
                   Tunan放映室 <ArrowUpRight size={13} />
@@ -97,14 +76,13 @@ export function HomePageContent({ locale }: { locale: Locale }) {
             {en ? (
               <>
                 I keep a small <Link href={`${prefix}/reading`}>reading list</Link> here, alongside
-                notes on technology, AI, and everyday life. You can explore my{' '}
-                <Link href={`${prefix}/works`}>work</Link>, or{' '}
+                notes on technology, AI, and everyday life. Feel free to{' '}
                 <Link href={`${prefix}/guestbook`}>leave me a note</Link>.
               </>
             ) : (
               <>
                 这里还放着一些读过后会想起的<Link href="/reading">书</Link>，以及关于技术、AI
-                和日常生活的文字。你可以看看我的<Link href="/works">作品</Link>，或者
+                和日常生活的文字。欢迎给我
                 <Link href="/guestbook">留句话</Link>。
               </>
             )}

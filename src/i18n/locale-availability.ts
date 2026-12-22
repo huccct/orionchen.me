@@ -1,6 +1,5 @@
 import 'server-only'
 
-import { allWorks } from 'content-collections'
 import { getLearningTopics } from '@/lib/learning'
 import { getBlogPageCount, getPublishedPosts, getPublishedTags } from '@/lib/posts'
 import { type Locale, locales } from './config'
@@ -26,9 +25,7 @@ export function getLocaleAvailability(): LocaleAvailability {
     posts: byLocale((locale) => posts[locale].map((post) => post.slug)),
     blogPageCount: byLocale((locale) => getBlogPageCount(posts[locale])),
     tags: byLocale((locale) => [...getPublishedTags(locale).keys()]),
-    works: byLocale((locale) =>
-      allWorks.filter((work) => work.lang === locale).map((work) => work.slug)
-    ),
+    works: { zh: [], en: [] },
     learning: byLocale((locale) => getLearningTopics(locale).map((topic) => topic.slug)),
   }
 }

@@ -9,7 +9,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/blog/nestjs-mental-model', destination: '/learning/nestjs', permanent: true },
-      { source: '/projects', destination: '/works', permanent: true },
+      { source: '/projects', destination: '/', permanent: false },
+      { source: '/works/:path*', destination: '/', permanent: false },
+      { source: '/en/works/:path*', destination: '/en', permanent: false },
       { source: '/resume', destination: '/about', permanent: true },
     ]
   },

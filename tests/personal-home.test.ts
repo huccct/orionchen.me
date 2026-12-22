@@ -26,9 +26,8 @@ it('introduces the author with localized reading links and no retired scene navi
     expect(html).toContain(`href="${prefix}/blog/real-post"`)
     expect(html).toContain(`href="${prefix}/reading"`)
     expect(html).toContain('href="/rss.xml"')
-    expect(html).toContain('href="https://huccct.github.io/vibe/toys/fly-cube/"')
-    expect(html).toContain('href="https://huccct.github.io/vibe/toys/west-lake/"')
-    expect(html.match(/<img /g)).toHaveLength(2)
+    expect(html).not.toMatch(/\/works|github\.io\/vibe/)
+    expect(html).toContain(`href="${prefix}/guestbook"`)
     expect(html).not.toMatch(/pixel-town|\/town|gallery-fold/)
     const header = renderToStaticMarkup(
       React.createElement(RoomHeader, { locale, room: 'writing' })

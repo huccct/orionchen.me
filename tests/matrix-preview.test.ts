@@ -33,6 +33,7 @@ it('offers an accessible terminal without mixing in website chrome', () => {
   expect(room).not.toContain('disconnect')
   expect(room).not.toContain('lamp: on')
   expect(room).toContain('aria-label="终端指令"')
+  expect(room).not.toContain('作品')
 })
 
 it('keeps the glass in view while orbiting and fills the viewport with the CRT at every aspect ratio', () => {
@@ -104,13 +105,16 @@ it('ships landscape and portrait renders for each theme and lamp setting', () =>
 it('embeds only local content and prevents recursive matrix pages while preserving article anchors', () => {
   const origin = 'https://orionchen.me'
   expect(monitorPath('/blog/a?view=full#code', origin)).toBe('/blog/a?view=full#code')
-  expect(monitorPath('https://orionchen.me/works', origin)).toBe('/works')
+  expect(monitorPath('https://orionchen.me/en/reading', origin)).toBe('/en/reading')
   for (const href of [
     '/',
     '/en',
     '/en/',
     '/matrix',
     '/matrix/recursive',
+    '/projects',
+    '/works',
+    '/en/works/vtable',
     'https://other.example/blog/a',
     'javascript:alert(1)',
     'mailto:hi@orionchen.me',
@@ -146,7 +150,7 @@ it('types the wake-up message and keeps it visible', () => {
 
 it('routes only supported terminal commands, without interpreting input as code or a URL', () => {
   expect(terminalRoute(' BLOG ')).toBe('/blog')
-  expect(terminalRoute('works')).toBe('/works')
+  expect(terminalRoute('works')).toBeNull()
   expect(terminalRoute('ls --all')).toBe('/blog')
   expect(terminalRoute('about')).toBe('/about')
   for (const value of ['whoami', '__proto__', 'constructor', 'https://example.com', 'blog; exit']) {

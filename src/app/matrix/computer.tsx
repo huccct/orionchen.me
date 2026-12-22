@@ -16,7 +16,6 @@ type Post = { title: string; slug: string; date: string }
 const terminalRoutes: Record<string, string> = {
   blog: '/blog',
   'ls --all': '/blog',
-  works: '/works',
   about: '/about',
   reading: '/reading',
   map: '/learning',
@@ -25,14 +24,12 @@ const terminalRoutes: Record<string, string> = {
 
 const commands = [
   ['blog', '文章', 'Writing'],
-  ['works', '作品', 'Works'],
   ['map', '知识地图', 'Maps'],
   ['reading', '阅读', 'Reading'],
   ['about', '关于', 'About'],
   ['guestbook', '留言', 'Guestbook'],
   ['whoami', '我是谁', 'Who I am'],
   ['classic', '个人档案', 'Profile'],
-  ['rabbit', '跟随白兔', 'Follow the rabbit'],
   ['day', '白天', 'Day'],
   ['night', '黑夜', 'Night'],
   ['lamp', '台灯', 'Desk lamp'],
@@ -49,12 +46,13 @@ export function terminalRoute(command: string) {
 export function monitorPath(href: string, origin: string) {
   try {
     const url = new URL(href, origin)
+    const path = stripLocale(url.pathname)
     if (
       url.origin !== origin ||
       !['http:', 'https:'].includes(url.protocol) ||
-      stripLocale(url.pathname) === '/' ||
-      url.pathname === '/matrix' ||
-      url.pathname.startsWith('/matrix/')
+      path === '/' ||
+      path === '/projects' ||
+      /^\/(matrix|works)(\/|$)/.test(path)
     )
       return null
     return url.pathname + url.search + url.hash
@@ -75,7 +73,8 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
   const [command, setCommand] = useState('')
   const [transcript, setTranscript] = useState<{ command: string; output: string }[]>([])
   const [showIntro, setShowIntro] = useState(true)
-  const [activePath, setActivePath] = useState<string | null>(null)
+  const [reader, setReader] = useState<{ entry: string; path: string } | null>(null)
+  const activePath = reader?.path
   const [frameLoading, setFrameLoading] = useState(false)
   const commandRef = useRef<HTMLInputElement>(null)
   const roomRef = useRef<HTMLDivElement>(null)
@@ -90,7 +89,7 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
 
   const goBack = useCallback(() => {
     if (activePath) {
-      setActivePath(null)
+      setReader(null)
     } else {
       exitFullscreen()
       if (window.location.hash === '#terminal')
@@ -171,12 +170,8 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
   }, [zoomed, activePath])
 
   function read(path: string) {
-    if (path === activePath) {
-      iframeRef.current?.focus()
-      return
-    }
     setFrameLoading(true)
-    setActivePath(path)
+    setReader({ entry: path, path })
   }
 
   function runCommand(raw: string) {
@@ -205,7 +200,6 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
       case 'help':
       case 'blog':
       case 'classic':
-      case 'rabbit':
         break
       case 'whoami':
         output = en
@@ -239,6 +233,15 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
     const doc = frame?.contentDocument
     if (!doc || !frame?.contentWindow) return
     doc.documentElement.setAttribute('data-reader', 'true')
+    // Keep src stable. Browser history and page anchors can move the frame
+    // independently of the terminal that opened it.
+    const syncPath = () => {
+      const path = monitorPath(doc.location.href, window.location.origin)
+      if (path)
+        setReader((current) => (current && current.path !== path ? { ...current, path } : current))
+    }
+    syncPath()
+    frame.contentWindow.addEventListener('hashchange', syncPath)
     doc.addEventListener(
       'click',
       (event) => {
@@ -246,6 +249,7 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
         if (
           !link ||
           link.target === '_blank' ||
+          link.hasAttribute('download') ||
           event.metaKey ||
           event.ctrlKey ||
           event.shiftKey ||
@@ -268,13 +272,22 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
         event.preventDefault()
         event.stopPropagation()
         const path = monitorPath(link.href, window.location.origin)
-        if (path) read(path)
-        else goBack()
+        if (!path) return goBack()
+        if (url.href === doc.location.href) return frame.focus({ preventScroll: true })
+        if (url.pathname !== doc.location.pathname || url.search !== doc.location.search)
+          setFrameLoading(true)
+        doc.location.assign(path)
       },
       true
     )
     setFrameLoading(false)
-    frame.focus()
+    frame.focus({ preventScroll: true })
+    if (doc.location.hash) {
+      // The reader layout hides the site header and changes the anchor's offset.
+      frame.contentWindow.requestAnimationFrame(() => {
+        doc.getElementById(doc.location.hash.slice(1))?.scrollIntoView()
+      })
+    }
   }
 
   const fullscreenLabel = fullscreen
@@ -314,7 +327,7 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
           <ArrowUpRight size={15} aria-hidden />
         </Link>
         {!transcript.length &&
-          commands.slice(1, 6).map(([name, label, english]) => (
+          commands.slice(1, 5).map(([name, label, english]) => (
             <button key={name} onClick={() => runCommand(name)}>
               {en ? english : label}
             </button>
@@ -387,7 +400,7 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
               </button>
             )}
           </div>
-          {activePath ? (
+          {reader ? (
             <div className="matrix-reader">
               {frameLoading && (
                 <p className="matrix-reader-loading" role="status">
@@ -397,7 +410,7 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
               <iframe
                 ref={iframeRef}
                 title={en ? 'Reading window' : '电脑中的内容阅读器'}
-                src={activePath}
+                src={reader.entry}
                 onLoad={prepareReader}
               />
             </div>
@@ -447,19 +460,9 @@ export function MatrixComputer({ posts, locale = 'zh' }: { posts: Post[]; locale
                               : '输入 open 1 阅读，或点击标题。'}
                           </p>
                         </>
-                      ) : ['classic', 'rabbit'].includes(value) ? (
-                        <a
-                          href={
-                            value === 'classic'
-                              ? prefix + '/classic'
-                              : 'https://huccct.github.io/vibe/'
-                          }
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {value === 'classic'
-                            ? `open ${prefix}/classic ↗`
-                            : 'Follow the white rabbit. ↗'}
+                      ) : value === 'classic' ? (
+                        <a href={prefix + '/classic'} target="_blank" rel="noopener noreferrer">
+                          {`open ${prefix}/classic ↗`}
                         </a>
                       ) : (
                         <p>{line.output}</p>

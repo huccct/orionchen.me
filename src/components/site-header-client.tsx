@@ -1,6 +1,6 @@
 'use client'
 
-import { BookOpen, FolderOpen, Network, PanelsTopLeft } from 'lucide-react'
+import { BookOpen, FolderOpen, Network } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useEffect, useRef } from 'react'
@@ -25,7 +25,6 @@ export function SiteHeaderClient({ availability }: { availability: LocaleAvailab
   const nav = [
     { path: '/blog', label: dict.nav.writing, icon: FolderOpen },
     { path: '/learning', label: zh ? '知识地图' : 'Knowledge Maps', icon: Network },
-    { path: '/works', label: dict.nav.works, icon: PanelsTopLeft },
     { path: '/reading', label: zh ? '阅读' : 'Reading', icon: BookOpen },
   ]
   const launch = useRef<ReturnType<typeof setTimeout> | null>(null)
